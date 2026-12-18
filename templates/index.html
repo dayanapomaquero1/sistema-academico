@@ -1,10 +1,102 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sistema Académico</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#eef2f7}
+header{background:#1e3a5f;color:#fff;padding:18px;text-align:center}
+header h1{margin:0;font-size:22px}
+header p{margin:5px 0 0;opacity:.8;font-size:13px}
+.container{max-width:900px;margin:15px auto;padding:0 12px}
+.card{background:#fff;border-radius:12px;padding:15px;margin-bottom:15px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+h2{margin:0 0 12px;font-size:18px;color:#1e3a5f}
+input,select{width:100%;padding:10px;margin-bottom:10px;border:1px solid #ccc;border-radius:8px;font-size:15px}
+button{width:100%;padding:11px;border:0;border-radius:8px;background:#1e3a5f;color:#fff;font-size:15px;font-weight:bold}
+button:active{opacity:.85}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.stat{background:#eaf0ff;border-radius:10px;padding:12px;text-align:center}
+.stat b{font-size:22px;color:#1e3a5f;display:block}
+.stat span{font-size:12px;color:#666}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px;text-align:left;border-bottom:1px solid #eee}
+th{background:#f5f7fb}
+.badge{padding:4px 8px;border-radius:20px;font-size:12px;font-weight:bold}
+.aprobado{background:#d9f7dd;color:#1a7a2e}
+.reprobado{background:#ffe0e0;color:#c00}
+.buscar{margin-bottom:12px}
+.del{background:#c0392b;margin-top:5px}
+</style>
 </head>
 <body>
-<h1>¡Hola! Sistema Académico funcionando</h1>
-<p>Proyecto de Dayana Pomaquero</p>
+<header>
+<h1>🎓 Sistema Académico</h1>
+<p>Estudiantes • Notas • Rendimiento</p>
+</header>
+<div class="container">
+<div class="card stats">
+<div class="stat"><b id="total">0</b><span>Estudiantes</span></div>
+<div class="stat"><b id="promedio">0</b><span>Promedio</span></div>
+<div class="stat"><b id="aprobados">0</b><span>Aprobados</span></div>
+</div>
+<div class="card">
+<h2>➕ Registrar Estudiante</h2>
+<input id="nombre" placeholder="Nombre del estudiante">
+<input id="curso" placeholder="Curso / Paralelo Ej: 3ro B">
+<input id="nota" type="number" min="0" max="10" step="0.1" placeholder="Nota (0 - 10)">
+<button onclick="agregar()">Guardar Estudiante</button>
+</div>
+<div class="card">
+<h2>📋 Lista de Estudiantes</h2>
+<input class="buscar" id="buscar" placeholder="🔍 Buscar estudiante..." oninput="mostrar()">
+<table>
+<thead><tr><th>Nombre</th><th>Curso</th><th>Nota</th><th>Estado</th><th></th></tr></thead>
+<tbody id="tabla"></tbody>
+</table>
+</div>
+</div>
+<script>
+let estudiantes = JSON.parse(localStorage.getItem('estudiantes') || '[]');
+if(estudiantes.length==0){
+ estudiantes=[
+  {nombre:'Dayana Pomaquero',curso:'3ro B',nota:9.5},
+  {nombre:'Juan Pérez',curso:'3ro B',nota:7.8},
+  {nombre:'María López',curso:'3ro A',nota:5.4}
+ ];
+ guardar();
+}
+function guardar(){localStorage.setItem('estudiantes',JSON.stringify(estudiantes));}
+function agregar(){
+ let n=document.getElementById('nombre').value.trim();
+ let c=document.getElementById('curso').value.trim();
+ let nota=parseFloat(document.getElementById('nota').value);
+ if(!n||!c||isNaN(nota)){alert('Llena todos los campos');return;}
+ estudiantes.push({nombre:n,curso:c,nota:nota});
+ guardar(); mostrar();
+ document.getElementById('nombre').value='';
+ document.getElementById('curso').value='';
+ document.getElementById('nota').value='';
+}
+function eliminar(i){if(confirm('¿Eliminar estudiante?')){estudiantes.splice(i,1);guardar();mostrar();}}
+function mostrar(){
+ let b=document.getElementById('buscar').value.toLowerCase();
+ let t=document.getElementById('tabla'); t.innerHTML='';
+ let filtrados=estudiantes.filter(e=>e.nombre.toLowerCase().includes(b));
+ filtrados.forEach((e)=>{
+  let idx=estudiantes.indexOf(e);
+  let estado=e.nota>=7?'aprobado':'reprobado';
+  let texto=e.nota>=7?'Aprobado':'Reprobado';
+  t.innerHTML+=`<tr><td>${e.nombre}</td><td>${e.curso}</td><td><b>${e.nota}</b></td><td><span class="badge ${estado}">${texto}</span></td><td><button class="del" onclick="eliminar(${idx})">X</button></td></tr>`;
+ });
+ let prom=estudiantes.length? (estudiantes.reduce((s,e)=>s+e.nota,0)/estudiantes.length).toFixed(1):0;
+ document.getElementById('total').textContent=estudiantes.length;
+ document.getElementById('promedio').textContent=prom;
+ document.getElementById('aprobados').textContent=estudiantes.filter(e=>e.nota>=7).length;
+}
+mostrar();
+</script>
 </body>
 </html>
